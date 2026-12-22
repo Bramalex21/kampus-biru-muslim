@@ -1,0 +1,70 @@
+name: Build Kampus Biru Muslim APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/source-parts/**"
+      - ".github/workflows/build-kampus-biru-muslim.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source package
+        uses: actions/checkout@v4
+      - name: Reconstruct Flutter project from ZIP chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .github/source-parts/part-*.b64 | tr -d '\r\n' | base64 --decode > "$RUNNER_TEMP/kampus-biru-muslim.zip"
+          unzip -t "$RUNNER_TEMP/kampus-biru-muslim.zip"
+          mkdir -p "$RUNNER_TEMP/kampus-biru-muslim"
+          unzip -q "$RUNNER_TEMP/kampus-biru-muslim.zip" -d "$RUNNER_TEMP/kampus-biru-muslim"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.3"
+          cache: true
+      - name: Show toolchain
+        run: |
+          flutter --version
+          java -version
+      - name: Install Flutter dependencies
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        run: flutter pub get
+      - name: Analyze Dart source
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        run: flutter analyze
+      - name: Run unit tests
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        run: flutter test
+      - name: Build release APK
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+      - name: Verify APK output
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kampus-Biru-Muslim-APK
+          path: ${{ runner.temp }}/kampus-biru-muslim/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
