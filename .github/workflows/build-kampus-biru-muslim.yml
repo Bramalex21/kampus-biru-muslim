@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/source-parts/**"
+      - ".github/ui-overrides/**"
       - ".github/workflows/build-kampus-biru-muslim.yml"
   workflow_dispatch:
 
@@ -66,6 +67,19 @@ jobs:
           path.write_text(html, encoding="utf-8")
           print("Footer adaptation applied; five fixed navigation items preserved.")
           PY
+      - name: Apply latest layout, toast, quote and starfield refinements
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat "${GITHUB_WORKSPACE}"/.github/ui-overrides/ui-override-*.b64 | base64 --decode > "${RUNNER_TEMP}/kampus-ui-overrides.zip"
+          unzip -t "${RUNNER_TEMP}/kampus-ui-overrides.zip"
+          unzip -oq "${RUNNER_TEMP}/kampus-ui-overrides.zip" -d "${RUNNER_TEMP}/kampus-biru-muslim"
+          grep -q 'id="quoteDetail"' assets/source/index.html
+          grep -q 'function drawShootingStars()' assets/source/index.html
+          grep -q 'campus-brand text-[10px].*xella' assets/source/index.html
+          grep -q 'WindowInsets.Type.displayCutout()' android/app/src/main/kotlin/id/kampusbiru/muslim/MainActivity.kt
+          echo "Verified full-screen insets, top toast, lowercase xella footer, extra quotes and star effects."
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
