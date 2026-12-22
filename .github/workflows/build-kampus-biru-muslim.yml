@@ -77,7 +77,7 @@ jobs:
           unzip -oq "${RUNNER_TEMP}/kampus-ui-overrides.zip" -d "${RUNNER_TEMP}/kampus-biru-muslim"
           grep -q 'id="quoteDetail"' assets/source/index.html
           grep -q 'function drawShootingStars()' assets/source/index.html
-          grep -q 'campus-brand text-[10px].*xella' assets/source/index.html
+          grep -Fq 'class="campus-brand text-[10px] font-semibold">xella</span>' assets/source/index.html
           grep -q 'WindowInsets.Type.displayCutout()' android/app/src/main/kotlin/id/kampusbiru/muslim/MainActivity.kt
           echo "Verified full-screen insets, top toast, lowercase xella footer, extra quotes and star effects."
       - name: Set up Java
