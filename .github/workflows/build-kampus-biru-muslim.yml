@@ -77,9 +77,13 @@ jobs:
           unzip -oq "${RUNNER_TEMP}/kampus-ui-overrides.zip" -d "${RUNNER_TEMP}/kampus-biru-muslim"
           grep -q 'id="quoteDetail"' assets/source/index.html
           grep -q 'function drawShootingStars()' assets/source/index.html
-          grep -Fq 'class="campus-brand text-[10px] font-semibold">xella</span>' assets/source/index.html
-          grep -q 'WindowInsets.Type.displayCutout()' android/app/src/main/kotlin/id/kampusbiru/muslim/MainActivity.kt
-          echo "Verified full-screen insets, top toast, lowercase xella footer, extra quotes and star effects."
+          grep -Fq '© 2026 <span class="xella-badge">Xella</span> · Muslim All-in-One' assets/source/index.html
+          grep -q 'headerBottom + 10' assets/source/index.html
+          grep -q 'SafeArea(' lib/main.dart
+          grep -q 'setSmallIcon(R.drawable.ic_stat_kampus_biru)' android/app/src/main/kotlin/id/kampusbiru/muslim/MainActivity.kt
+          grep -q 'setContentTitle("Kampus Biru")' android/app/src/main/kotlin/id/kampusbiru/muslim/MainActivity.kt
+          grep -q 'android:label="Kampus Biru"' android/app/src/main/AndroidManifest.xml
+          echo "Verified theme footer, toast below header, safe-area, custom monochrome notification icon and Kampus Biru label."
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
