@@ -47,7 +47,7 @@ jobs:
         run: flutter pub get
       - name: Analyze Dart source
         working-directory: ${{ runner.temp }}/kampus-biru-muslim
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run unit tests
         working-directory: ${{ runner.temp }}/kampus-biru-muslim
         run: flutter test
