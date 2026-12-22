@@ -27,6 +27,45 @@ jobs:
           unzip -t "$RUNNER_TEMP/kampus-biru-muslim.zip"
           mkdir -p "$RUNNER_TEMP/kampus-biru-muslim"
           unzip -q "$RUNNER_TEMP/kampus-biru-muslim.zip" -d "$RUNNER_TEMP/kampus-biru-muslim"
+      - name: Apply Kampus Biru Muslim footer adaptation
+        working-directory: ${{ runner.temp }}/kampus-biru-muslim
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("assets/source/index.html")
+          html = path.read_text(encoding="utf-8")
+          replacements = [
+              ("@keyframes xellaShimmer {", "@keyframes campusBrandShimmer {"),
+              ("@keyframes xellaGlowPulse {", "@keyframes campusBrandGlow {"),
+              (".xella-badge {", ".campus-brand {"),
+              ("animation: xellaShimmer 4s linear infinite, xellaGlowPulse 3.6s ease-in-out infinite;",
+               "animation: campusBrandShimmer 4s linear infinite, campusBrandGlow 3.6s ease-in-out infinite;"),
+              (".footer-animated, .footer-animated::before, .xella-badge, .legal-modal-icon",
+               ".footer-animated, .footer-animated::before, .campus-brand, .legal-modal-icon"),
+              ('<span class="xella-badge">Xella</span>',
+               '<span class="campus-brand">Kampus Biru Muslim</span>'),
+              ("Desain antarmuka, tema, dan kode aplikasi dikembangkan oleh <strong class=\"text-[var(--text-primary)]\">Xella</strong>.",
+               "Desain antarmuka, tema, dan kode aplikasi dikembangkan untuk Kampus Biru Muslim."),
+              ("pengembang aplikasi (<strong class=\"text-[var(--text-primary)]\">Xella</strong>).",
+               "pengembang aplikasi Kampus Biru Muslim."),
+          ]
+          for old, new in replacements:
+              if old not in html:
+                  raise SystemExit(f"Footer adaptation stopped: expected source fragment not found: {old[:90]}")
+              html = html.replace(old, new, 1)
+
+          if 'class="campus-brand">Kampus Biru Muslim</span>' not in html:
+              raise SystemExit("Footer brand verification failed")
+          if 'bottom-nav fixed bottom-0' not in html:
+              raise SystemExit("Fixed bottom navigation verification failed")
+          if 'data-tab="settings"' not in html:
+              raise SystemExit("Five-item navigation verification failed")
+
+          path.write_text(html, encoding="utf-8")
+          print("Footer adaptation applied; five fixed navigation items preserved.")
+          PY
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
